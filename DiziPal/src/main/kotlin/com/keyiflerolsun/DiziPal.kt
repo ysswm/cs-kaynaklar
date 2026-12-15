@@ -43,8 +43,8 @@ class DiziPal : MainAPI() {
 
     // ! CloudFlare bypass
     override var sequentialMainPage            = true
-    override var sequentialMainPageDelay       = 150L
-    override var sequentialMainPageScrollDelay = 150L
+    override var sequentialMainPageDelay       = 0L
+    override var sequentialMainPageScrollDelay = 0L
 
     // ! CloudFlare v2
     private val cloudflareKiller by lazy { CloudflareKiller() }

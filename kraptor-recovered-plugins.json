@@ -356,50 +356,6 @@
         "fileHash":  "sha256-a9f8d809420197f03e2a1359316e4baaadf66957aec98ebed58e8a9f08b97b60"
     },
     {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/DiziKorea.cs3",
-        "status":  0,
-        "version":  30,
-        "name":  "DiziKorea",
-        "internalName":  "DiziKorea",
-        "authors":  [
-                        "Kerimmkirac",
-                        "kraptor"
-                    ],
-        "description":  "Kore Dizileri izle, Dizikorea size en yeni ve güncel romantik komedi, okul tarzında ki Kore Asya Dizilerini Full HD Türkçe Altyazılı izleme şansı verir.",
-        "fileSize":  55107,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "tr",
-        "tvTypes":  [
-                        "AsianDrama"
-                    ],
-        "iconUrl":  "https://t1.gstatic.com/faviconV2?client=SOCIAL\u0026type=FAVICON\u0026fallback_opts=TYPE,SIZE,URL\u0026url=http://dizikorea.pw\u0026size=16",
-        "apiVersion":  1,
-        "fileHash":  "sha256-75c142c88e8b13b095d2c089a97769d57441d8508d8bb8df3e8bd4a1f2a45259"
-    },
-    {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/DiziLife.cs3",
-        "status":  0,
-        "version":  54,
-        "name":  "DiziLife",
-        "internalName":  "DiziLife",
-        "authors":  [
-                        "kerimmkirac",
-                        "kraptor",
-                        "ByAyzen"
-                    ],
-        "description":  "Dizilife yabancı dizi ve film izlemek için tasarlanmış bir platformdur. Tüm dünyadan yerli/yabancı bütün dizileri ve filmleri ücretsiz ve donmadan izleyebilirsiniz.",
-        "fileSize":  72416,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "tr",
-        "tvTypes":  [
-                        "Movie",
-                        "TvSeries"
-                    ],
-        "iconUrl":  "https://www.google.com/s2/favicons?sz=64\u0026domain=dizi18.life",
-        "apiVersion":  1,
-        "fileHash":  "sha256-bfb0bb899e0b0491e9130e4297935ae0cbe8aa1207a03ad352584f43d6b01446"
-    },
-    {
         "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/Dizilla.cs3",
         "status":  1,
         "version":  103,
@@ -632,26 +588,6 @@
         "fileHash":  "sha256-1c34d7c8284fbde7735ff1afbdbcf0eef663cff064c1e33ab2060437f8be7b29"
     },
     {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/Filmzal.cs3",
-        "status":  0,
-        "version":  12,
-        "name":  "Filmzal",
-        "internalName":  "Filmzal",
-        "authors":  [
-                        "kraptor"
-                    ],
-        "description":  "Filmzal: HD Film izle, Tv-Seriallar - HD Film izle, Azerbaycanca Dublaj film izle, Türkçe Dublaj Film İzle",
-        "fileSize":  31350,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "az",
-        "tvTypes":  [
-                        "Movie"
-                    ],
-        "iconUrl":  "https://t1.gstatic.com/faviconV2?client=SOCIAL\u0026type=FAVICON\u0026fallback_opts=TYPE,SIZE,URL\u0026url=https://filmzal.me/\u0026size=128",
-        "apiVersion":  1,
-        "fileHash":  "sha256-3c7ba518ae98a84795d8f728ce80dec7277896cc45b9a1ee71c36aec65593eb7"
-    },
-    {
         "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/FullHDFilmizlesene.cs3",
         "status":  1,
         "version":  73,
@@ -714,26 +650,6 @@
         "iconUrl":  "https://www.google.com/s2/favicons?domain=hdfilmcehennemi.com\u0026sz=%size%",
         "apiVersion":  1,
         "fileHash":  "sha256-06c59e49af03de66362d64ad1324da4c37acf471d0e604a9fde72fdaaef03fdb"
-    },
-    {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/HDFilmDelisi.cs3",
-        "status":  1,
-        "version":  15,
-        "name":  "HDFilmDelisi",
-        "internalName":  "HDFilmDelisi",
-        "authors":  [
-                        "ByAyzen"
-                    ],
-        "description":  "En yeni ve popüler filmleri Türkçe dublaj ve altyazı seçenekleriyle Full HD kalitede izleyin. Binlerce film tek tıkla sizlerle!",
-        "fileSize":  77598,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "tr",
-        "tvTypes":  [
-                        "Movie"
-                    ],
-        "iconUrl":  "https://t1.gstatic.com/faviconV2?client=SOCIAL\u0026type=FAVICON\u0026fallback_opts=TYPE,SIZE,URL\u0026url=https://hdfilmdelisi.one/\u0026size=128",
-        "apiVersion":  1,
-        "fileHash":  "sha256-b444c3f342f5f06e1f6dbff4acfc25f0518aed99bed5decf260c5733f141d28b"
     },
     {
         "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/HDFilmizle.cs3",
@@ -1084,31 +1000,6 @@
         "fileHash":  "sha256-d36969b22997bc264e10544b607a0527d9efd0dab96f555c9be6ef833117fa90"
     },
     {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/SineWix.cs3",
-        "status":  1,
-        "version":  30,
-        "name":  "SineWix",
-        "internalName":  "SineWix",
-        "authors":  [
-                        "kraptor",
-                        "ByAyzen"
-                    ],
-        "description":  "SineWix - Ücretsiz Film, Dizi ve Anime İzleme Uygulaması 5000+ HD İçerik, Türkçe Altyazılı, Otaku Dostu Anime Arşivi, Premium Kalite Yabancı Yapımlar",
-        "fileSize":  69484,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "tr",
-        "tvTypes":  [
-                        "Movie",
-                        "TvSeries",
-                        "Anime",
-                        "AsianDrama",
-                        "Cartoon"
-                    ],
-        "iconUrl":  "https://play-lh.googleusercontent.com/brwGNmr7IjA_MKk_TTPs0va10hdKE_bD_a1lnKoiMuCayW98EHpRv55edA6aEoJlmwfX=w240-h480",
-        "apiVersion":  1,
-        "fileHash":  "sha256-f6b388e34ea41bd6abb356e371070913617808d00f8c9625d7cbad858711fe41"
-    },
-    {
         "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/Sinezy.cs3",
         "status":  1,
         "version":  38,
@@ -1211,27 +1102,6 @@
         "fileHash":  "sha256-f5dd4a9b71e3dce9a0db7c7038468b80a7c740cfa7dc66792f741892778d18ec"
     },
     {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/UgurFilm.cs3",
-        "status":  0,
-        "version":  34,
-        "name":  "UgurFilm",
-        "internalName":  "UgurFilm",
-        "authors":  [
-                        "kraptor",
-                        "kerimmkirac"
-                    ],
-        "description":  "Yabancı film izle, Türkçe dublaj ve Türkçe altyazılı film seçenekleriyle 720p ve 1080p HD kalitesinde film izle - Uğur Film full hd film izle.",
-        "fileSize":  35531,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "tr",
-        "tvTypes":  [
-                        "Movie"
-                    ],
-        "iconUrl":  "https://t0.gstatic.com/faviconV2?client=SOCIAL\u0026type=FAVICON\u0026fallback_opts=TYPE,SIZE,URL\u0026url=https://ugurfilm3.xyz/\u0026size=128",
-        "apiVersion":  1,
-        "fileHash":  "sha256-b806b708bf500c01dd124b8ab70d1f17009917c5f4a4aca72987fdc46d1feaf1"
-    },
-    {
         "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/WebDramaTurkey.cs3",
         "status":  1,
         "version":  37,
@@ -1252,47 +1122,6 @@
         "iconUrl":  "https://t2.gstatic.com/faviconV2?client=SOCIAL\u0026type=FAVICON\u0026fallback_opts=TYPE,SIZE,URL\u0026url=https://webdramaturkey.org/\u0026size=40",
         "apiVersion":  1,
         "fileHash":  "sha256-ca17951c24f8ef40f08181e3ebfe3b5748942196ce7acffe3f10cc6c4b5185a8"
-    },
-    {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/WebteIzle.cs3",
-        "status":  0,
-        "version":  53,
-        "name":  "WebteIzle",
-        "internalName":  "WebteIzle",
-        "authors":  [
-                        "kraptor",
-                        "ByAyzen"
-                    ],
-        "description":  "Her türlü filmi ister dublaj ister altyazılı, en kaliteli bir şekilde izleyebileceğiniz arşivi en geniş gerçek film izleme siteniz.",
-        "fileSize":  81122,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "tr",
-        "tvTypes":  [
-                        "Movie"
-                    ],
-        "iconUrl":  "https://t2.gstatic.com/faviconV2?client=SOCIAL\u0026type=FAVICON\u0026fallback_opts=TYPE,SIZE,URL\u0026url=https://webteizle1.xyz\u0026size=128",
-        "apiVersion":  1,
-        "fileHash":  "sha256-4d5a70aadeb3a9aabd07af6f22981c186acd34a1dd639cbe06bba4cb0ee1e5b1"
-    },
-    {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/WFilmizle.cs3",
-        "status":  0,
-        "version":  20,
-        "name":  "WFilmizle",
-        "internalName":  "WFilmizle",
-        "authors":  [
-                        "ByAyzen"
-                    ],
-        "description":  "Yerli ve yabancı film izle, Türkçe dublaj ve altyazı seçenekleriyle en yeni ve unutulmamış olan filmleri Full HD kalitesinde online izleyebilirsiniz.",
-        "fileSize":  50741,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "tr",
-        "tvTypes":  [
-                        "Movie"
-                    ],
-        "iconUrl":  "https://t3.gstatic.com/faviconV2?client=SOCIAL\u0026type=FAVICON\u0026fallback_opts=TYPE,SIZE,URL\u0026url=http://wfilmizle.bar\u0026size=128",
-        "apiVersion":  1,
-        "fileHash":  "sha256-246e357eff85987bc67b0514987289aa5c3c3ebf209d223156c3fe45d3440871"
     },
     {
         "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/YabanciDizi.cs3",
@@ -1359,28 +1188,6 @@
         "iconUrl":  "https://t3.gstatic.com/faviconV2?client=SOCIAL\u0026type=FAVICON\u0026fallback_opts=TYPE,SIZE,URL\u0026url=https://www.youtube.com/\u0026size=128",
         "apiVersion":  1,
         "fileHash":  "sha256-f639d0c3059a052f65781ddce5fab0371a4c64aa9f87b1efe361fcf9feda20d5"
-    },
-    {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/YTS.cs3",
-        "status":  0,
-        "version":  37,
-        "name":  "YTS",
-        "internalName":  "YTS",
-        "authors":  [
-                        "kraptor",
-                        "Phisher98",
-                        "ByAyzen"
-                    ],
-        "description":  "YTS Filmleri 4K Desteği Otomatik altyazı ve film açıklaması (Torrent)",
-        "fileSize":  83308,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "tr",
-        "tvTypes":  [
-                        "Torrent"
-                    ],
-        "iconUrl":  "https://t0.gstatic.com/faviconV2?client=SOCIAL\u0026type=FAVICON\u0026fallback_opts=TYPE,SIZE,URL\u0026url=https://en.yts-official.mx\u0026size=128",
-        "apiVersion":  1,
-        "fileHash":  "sha256-8bc167564ca4002f0d463680f731f42f230b490167e8a6ee849cfce35bdde1ec"
     },
     {
         "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/DramaDizilerim.cs3",

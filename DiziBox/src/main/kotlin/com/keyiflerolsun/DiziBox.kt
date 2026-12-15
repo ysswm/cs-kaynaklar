@@ -9,6 +9,9 @@ import com.lagradost.cloudstream3.network.CloudflareKiller
 import com.lagradost.cloudstream3.utils.*
 import com.lagradost.cloudstream3.utils.AppUtils.tryParseJson
 import com.lagradost.cloudstream3.utils.StringUtils.decodeUri
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import okhttp3.Interceptor
 import okhttp3.Response
 import org.jsoup.Jsoup
@@ -23,8 +26,8 @@ class DiziBox : MainAPI() {
     override val supportedTypes       = setOf(TvType.TvSeries)
 
     override var sequentialMainPage            = true
-    override var sequentialMainPageDelay       = 50L
-    override var sequentialMainPageScrollDelay = 50L
+    override var sequentialMainPageDelay       = 0L
+    override var sequentialMainPageScrollDelay = 0L
 
     private val userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36"
 
@@ -209,44 +212,49 @@ class DiziBox : MainAPI() {
             fixUrlNull(it.attr("href"))
         }
 
-        val episodeList = mutableListOf<Episode>()
-        seasonLinks.forEach { seasonUrl ->
-            val seasonDoc = app.get(
-                seasonUrl,
-                cookies     = baseCookies,
-                interceptor = interceptor
-            ).document
+        val episodeList = coroutineScope {
+            seasonLinks.map { seasonUrl ->
+                async {
+                    val seasonDoc = app.get(
+                        seasonUrl,
+                        cookies     = baseCookies,
+                        interceptor = interceptor
+                    ).document
 
-            seasonDoc.select("article.grid-box").forEach epLoop@{ epElem ->
-                val epTitleEl = epElem.selectFirst("div.post-title a.season-episode") ?: return@epLoop
-                val epRawTitle = epTitleEl.text().trim()
-                val epHref     = fixUrlNull(epTitleEl.attr("href")) ?: return@epLoop
+                    val list = mutableListOf<Episode>()
+                    seasonDoc.select("article.grid-box").forEach epLoop@{ epElem ->
+                        val epTitleEl = epElem.selectFirst("div.post-title a.season-episode") ?: return@epLoop
+                        val epRawTitle = epTitleEl.text().trim()
+                        val epHref     = fixUrlNull(epTitleEl.attr("href")) ?: return@epLoop
 
-                val dateEl   = epElem.selectFirst("small.date")
-                val dateText = dateEl?.text()?.trim()?.let { d ->
-                    d.replace("Ocak", "01").replace("Şubat", "02").replace("Mart", "03")
-                     .replace("Nisan", "04").replace("Mayıs", "05").replace("Haziran", "06")
-                     .replace("Temmuz", "07").replace("Ağustos", "08").replace("Eylül", "09")
-                     .replace("Ekim", "10").replace("Kasım", "11").replace("Aralık", "12")
-                }
-
-                val sNum = Regex("""(\d+)\.? ?Sezon""").find(epRawTitle)?.groupValues?.get(1)?.toIntOrNull() ?: 1
-                val eNum = Regex("""(\d+)\.? ?Bölüm""").find(epRawTitle)?.groupValues?.get(1)?.toIntOrNull()
-
-                episodeList.add(newEpisode(epHref) {
-                    this.name      = "Bölüm"
-                    this.season    = sNum
-                    this.episode   = eNum
-                    this.posterUrl = poster
-                    if (dateText != null) {
-                        val parts = dateText.split(" ")
-                        if (parts.size >= 3) {
-                            val formatted = "${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}"
-                            addDate(formatted)
+                        val dateEl   = epElem.selectFirst("small.date")
+                        val dateText = dateEl?.text()?.trim()?.let { d ->
+                            d.replace("Ocak", "01").replace("Şubat", "02").replace("Mart", "03")
+                             .replace("Nisan", "04").replace("Mayıs", "05").replace("Haziran", "06")
+                             .replace("Temmuz", "07").replace("Ağustos", "08").replace("Eylül", "09")
+                             .replace("Ekim", "10").replace("Kasım", "11").replace("Aralık", "12")
                         }
+
+                        val sNum = Regex("""(\d+)\.? ?Sezon""").find(epRawTitle)?.groupValues?.get(1)?.toIntOrNull() ?: 1
+                        val eNum = Regex("""(\d+)\.? ?Bölüm""").find(epRawTitle)?.groupValues?.get(1)?.toIntOrNull()
+
+                        list.add(newEpisode(epHref) {
+                            this.name      = "Bölüm"
+                            this.season    = sNum
+                            this.episode   = eNum
+                            this.posterUrl = poster
+                            if (dateText != null) {
+                                val parts = dateText.split(" ")
+                                if (parts.size >= 3) {
+                                    val formatted = "${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}"
+                                    addDate(formatted)
+                                }
+                            }
+                        })
                     }
-                })
-            }
+                    list
+                }
+            }.awaitAll().flatten()
         }
 
         val sortedEpisodes = episodeList.sortedWith(compareBy({ it.season }, { it.episode }))
@@ -278,22 +286,30 @@ class DiziBox : MainAPI() {
         val iframeUrl = document.selectFirst("div#video-area iframe")?.attr("src")
             ?: return false
 
-        processIframe(iframeUrl, data, data, subtitleCallback, callback)
+        val altUrls = document.select("div.video-toolbar option[value]")
+            .mapNotNull { fixUrlNull(it.attr("value")) }
+            .filter { it != data }
+            .distinct()
 
-        document.select("div.video-toolbar option[value]").forEach { opt ->
-            val altUrl = fixUrlNull(opt.attr("value")) ?: return@forEach
-            if (altUrl == data) return@forEach
+        coroutineScope {
+            val mainJob = async {
+                processIframe(iframeUrl, data, data, subtitleCallback, callback)
+            }
+            val altJobs = altUrls.map { altUrl ->
+                async {
+                    val sourceDoc = app.get(
+                        altUrl,
+                        cookies     = baseCookies,
+                        interceptor = interceptor
+                    ).document
 
-            val sourceDoc = app.get(
-                altUrl,
-                cookies     = baseCookies,
-                interceptor = interceptor
-            ).document
+                    val srcIframe = sourceDoc.selectFirst("div#video-area iframe")?.attr("src")
+                        ?: return@async
 
-            val srcIframe = sourceDoc.selectFirst("div#video-area iframe")?.attr("src")
-                ?: return@forEach
-
-            processIframe(srcIframe, altUrl, data, subtitleCallback, callback)
+                    processIframe(srcIframe, altUrl, data, subtitleCallback, callback)
+                }
+            }
+            (listOf(mainJob) + altJobs).awaitAll()
         }
 
         return true

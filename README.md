@@ -2,7 +2,7 @@
 
 [![CloudStream Derleyici](https://github.com/ysswm/cs-kaynaklar/actions/workflows/Derleyici.yml/badge.svg)](https://github.com/ysswm/cs-kaynaklar/actions/workflows/Derleyici.yml)
 
-**CloudStream** Android uygulaması için güncel ve onarılmış Türkçe eklentiler (**37 aktif derleme**) ile kurtarılmış **Kraptor** arşivindeki benzersiz kaynakları (**36 ek kaynak**) tek çatı altında toplayan **73 kaynaklı** eklenti deposudur.
+**CloudStream** Android uygulaması için hızlandırılmış ve onarılmış Türkçe eklentiler (**34 aktif yerel derleme**) ile **Kraptor** arşivindeki çalışan benzersiz kaynakları (**31 ek kaynak**) tek çatı altında toplayan **65 kaynaklı** eklenti deposudur. Kapalı/ulaşılamayan kaynaklar (`Sinewix`, `TRasyalog`, `HDFilmDelisi` ve kapanmış Kraptor kaynakları) depodan temizlenmiştir.
 
 ---
 
@@ -14,25 +14,24 @@
    ```text
    https://raw.githubusercontent.com/ysswm/cs-kaynaklar/builds/repo.json
    ```
-4. **Ekle / İndir** butonuna dokunun ve kullanmak istediğiniz kaynakları yükleyin.
+4. **Ekle / İndir** butonuna dokunun ve istediğiniz kaynakları yükleyin.
 
 ---
 
-## 📦 Öne Çıkan ve Güncellenen Kaynaklar
+## 📦 Öne Çıkan ve Onarılan Kaynaklar
 
 | Kategori | Kaynaklar |
 | :--- | :--- |
-| **Asya Dizileri & Dramalar** | `WebdramaTurkey2` *(dtpasn oynatıcı ve detay seçicileri onarıldı)*, `AsyaAnimeleri`, `DiziKorea`, `AsyaWatch`, `AsyaFanatiklerim`, `AsyaMinik` |
-| **Yabancı / Yerli Dizi & Film** | `Dizilla` *(arama ucu onarıldı)*, `DiziBox`, `DiziPal` *(güncel domain)*, `DiziPalOriginal`, `HDFilmCehennemi`, `FilmModu`, `FullHDFilmizlesene`, `SezonlukDizi`, `FilmMakinesi`, `JetFilmizle`, `DiziMom`, `Ddizi`, `SetFilmIzle`, `SelcukFlix`, `SinemaCX` |
-| **Anime** | `TurkAnime` *(turkanime.to yapısına geçirildi)*, `AnimeciX`, `TRanimaci`, `Animeler`, `OpenAnime`, `Anizium`, `TrAnimeIzle` |
-| **Canlı TV, Spor & Belgesel** | `BelgeselX`, `CanliTV`, `RecTV`, `InatBox`, `TLCtr`, `GinikoCanli` |
+| **Asya Dizileri & Dramalar** | `WebdramaTurkey2` *(dtpasn oynatıcı, bölüm kapakları ve paralel link yükleme)*, `AsyaAnimeleri`, `DiziKorea`, `AsyaWatch`, `AsyaFanatiklerim`, `AsyaMinik` |
+| **Yabancı / Yerli Dizi & Film** | `Dizilla` *(GET arama + paralel kaynak yükleme)*, `DiziBox` *(paralel sezon ve kaynak yükleme)*, `DiziPal` *(güncel domain)*, `DiziPalOriginal`, `DiziYou` *(diziyou.love)*, `FilmMakinesi` *(Cloudflare desteği)*, `HDFilmCehennemi`, `FilmModu`, `FullHDFilmizlesene`, `SezonlukDizi`, `JetFilmizle`, `DiziMom`, `Ddizi`, `SetFilmIzle`, `SelcukFlix`, `SinemaCX` |
+| **Anime** | `TurkAnime` *(turkanime.to + paralel oynatıcı yükleme)*, `TRanimaci` *(Cloudflare desteği)*, `AnimeciX`, `Animeler`, `OpenAnime`, `Anizium`, `TrAnimeIzle` |
+| **Canlı TV, Spor & Belgesel** | `BelgeselX`, `CanliTV`, `RecTV`, `TLCtr`, `GinikoCanli` |
 
 ---
 
-## 🔧 Notlar ve Sorun Giderme
+## 🔧 Hız, DNS / BTK Engeli ve Sorun Giderme
 
-- **BTK / Erişim Engeli:** `DiziBox`, `DiziPal` gibi Türkiye'den erişime engelli siteler için telefonda DNS (örn. NextDNS / AdGuard DNS / 1.1.1.1) veya VPN kullanmanız gerekebilir.
-- **Sinewix Durumu:** `Sinewix` arka plan panel API'si sunucu tarafında kapalı (`404`) olduğu için şu an devre dışı (`status = 0`) işaretlidir. Film ve dizi için `HDFilmCehennemi`, `FilmModu`, `FullHDFilmizlesene`, `DiziPalOriginal` ve `Dizilla` kaynaklarını kullanabilirsiniz.
+- **BTK / Erişim Engelli Siteler (VPN'siz çözüm):** Eklentiler ISS (internet sağlayıcı) seviyesindeki DNS/SNI engellerini tek başına aşamaz; ancak ayrı bir VPN uygulaması açmadan doğrudan CloudStream içinden **Ayarlar → Genel → DNS over HTTPS** seçeneğini **Cloudflare (1.1.1.1)** veya **AdGuard** yapmanız çoğu erişim engelini aşar *(ek olarak mobil operatör engelleri için gerekirse 1.1.1.1 / WARP veya VPN kullanabilirsiniz)*.
 - **Otomatik Derleme:** `main` dalına yapılan her kod güncellemesinde [Derleyici.yml](.github/workflows/Derleyici.yml) iş akışı tüm `.cs3` eklentilerini yeniden derleyip `builds` dalını otomatik günceller.
 
 ---

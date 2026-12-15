@@ -7,10 +7,14 @@ import android.util.Log
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.extractors.helper.AesHelper
 import com.lagradost.cloudstream3.utils.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.net.URLEncoder
+import java.util.concurrent.atomic.AtomicBoolean
 
 class TurkAnime : MainAPI() {
     override var mainUrl              = "https://turkanime.to"
@@ -209,30 +213,34 @@ class TurkAnime : MainAPI() {
     ): Boolean {
         Log.d("TRANM", "data » $data")
         val document = app.get(data).document
-        var found = false
+        val found = AtomicBoolean(false)
 
         // 1. Yeni turkanime.to oynatıcı butonları (data-source="https://turkanime.to/embed/...")
-        val sourceButtons = document.select("button.izle-kaynak-btn[data-source]")
-        val seenSources = mutableSetOf<String>()
-        for (btn in sourceButtons) {
-            val embedUrl = fixUrlNull(btn.attr("data-source")) ?: continue
-            if (!seenSources.add(embedUrl)) continue
+        val embedUrls = document.select("button.izle-kaynak-btn[data-source]")
+            .mapNotNull { fixUrlNull(it.attr("data-source")) }
+            .distinct()
+        val seenSources = embedUrls.toMutableSet()
 
-            try {
-                val embedDoc = app.get(embedUrl, referer = data).document
-                val innerSrc = fixUrlNull(embedDoc.selectFirst("iframe")?.attr("src"))
-                if (innerSrc != null) {
-                    Log.d("TRANM", "embed inner iframe » $innerSrc")
-                    if (loadExtractor(innerSrc, embedUrl, subtitleCallback, callback)) {
-                        found = true
+        coroutineScope {
+            embedUrls.map { embedUrl ->
+                async {
+                    try {
+                        val embedDoc = app.get(embedUrl, referer = data).document
+                        val innerSrc = fixUrlNull(embedDoc.selectFirst("iframe")?.attr("src"))
+                        if (innerSrc != null) {
+                            Log.d("TRANM", "embed inner iframe » $innerSrc")
+                            if (loadExtractor(innerSrc, embedUrl, subtitleCallback, callback)) {
+                                found.set(true)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.e("TRANM", "embed hatası [$embedUrl]: ${e.message}")
                     }
                 }
-            } catch (e: Exception) {
-                Log.e("TRANM", "embed hatası [$embedUrl]: ${e.message}")
-            }
+            }.awaitAll()
         }
 
-        if (found) return true
+        if (found.get()) return true
 
         // 2. Sayfadaki ana iframe fallback
         val directIframe = fixUrlNull(document.selectFirst("iframe[src*='/embed/']")?.attr("src"))
@@ -241,11 +249,11 @@ class TurkAnime : MainAPI() {
                 val embedDoc = app.get(directIframe, referer = data).document
                 val innerSrc = fixUrlNull(embedDoc.selectFirst("iframe")?.attr("src"))
                 if (innerSrc != null && loadExtractor(innerSrc, directIframe, subtitleCallback, callback)) {
-                    found = true
+                    found.set(true)
                 }
             }
         }
-        if (found) return true
+        if (found.get()) return true
 
         // 3. Eski turkanime.tv IndexIcerik fallback
         val iframe = fixUrlNull(document.selectFirst("iframe")?.attr("src"))
@@ -274,18 +282,18 @@ class TurkAnime : MainAPI() {
                             headers = mapOf("Referer" to subLink)
                         }
                     )
-                    found = true
+                    found.set(true)
                     continue
                 }
 
                 iframe2Load(subDoc, subtitleCallback, callback)
-                found = true
+                found.set(true)
             }
         } else {
             iframe2Load(document, subtitleCallback, callback)
-            found = true
+            found.set(true)
         }
 
-        return found
+        return found.get()
     }
 }

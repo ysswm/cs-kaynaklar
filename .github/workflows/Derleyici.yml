@@ -70,7 +70,6 @@ jobs:
           aliases = {
               "webdramaturkey": "webdramaturkey2",
               "dizipalorijinal": "dizipaloriginal",
-              "sinewix": "sinewix",
           }
 
           def norm_key(item):
@@ -95,7 +94,7 @@ jobs:
 
           repo_json = {
               "name": "Türkçe CloudStream Kaynakları",
-              "description": "Güncel Türkçe dizi, film, anime ve Asya draması eklentileri (73 kaynak)",
+              "description": f"Hızlandırılmış güncel Türkçe dizi, film, anime ve Asya draması eklentileri ({len(merged)} aktif kaynak)",
               "manifestVersion": 1,
               "pluginLists": [
                   f"https://raw.githubusercontent.com/{repo}/builds/plugins.json"

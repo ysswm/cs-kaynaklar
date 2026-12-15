@@ -66,8 +66,8 @@ class HDFilmCehennemi : MainAPI() {
     override val supportedSyncNames   = setOf(SyncIdName.Imdb)
 
     override var sequentialMainPage = true        // * https://recloudstream.github.io/dokka/-cloudstream/com.lagradost.cloudstream3/-main-a-p-i/index.html#-2049735995%2FProperties%2F101969414
-    override var sequentialMainPageDelay       = 150L  // ? 0.15 saniye
-    override var sequentialMainPageScrollDelay = 150L  // ? 0.15 saniye
+    override var sequentialMainPageDelay       = 0L  // ? 0.15 saniye
+    override var sequentialMainPageScrollDelay = 0L  // ? 0.15 saniye
 
     // ! CloudFlare v2
     private val cloudflareKiller by lazy { CloudflareKiller() }

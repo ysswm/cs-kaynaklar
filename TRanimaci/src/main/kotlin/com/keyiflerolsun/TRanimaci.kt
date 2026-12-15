@@ -18,8 +18,8 @@ class TRanimaci : MainAPI() {
     override val supportedTypes       = setOf(TvType.Anime)
 
     override var sequentialMainPage            = true
-    override var sequentialMainPageDelay       = 500L
-    override var sequentialMainPageScrollDelay = 500L
+    override var sequentialMainPageDelay       = 0L
+    override var sequentialMainPageScrollDelay = 0L
 
     private val cloudflareKiller by lazy { CloudflareKiller() }
     private val interceptor      by lazy { CloudflareInterceptor(cloudflareKiller) }

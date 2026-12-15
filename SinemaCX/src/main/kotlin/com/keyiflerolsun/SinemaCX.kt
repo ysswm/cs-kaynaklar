@@ -19,9 +19,9 @@ class SinemaCX : MainAPI() {
 
     // ! CloudFlare bypass
 	/*
-    override var sequentialMainPage = true        // * https://recloudstream.github.io/dokka/-cloudstream/com.lagradost.cloudstream3/-main-a-p-i/index.html#-2049735995%2FProperties%2F101969414
-    override var sequentialMainPageDelay       = 250L // ? 0.25 saniye
-    override var sequentialMainPageScrollDelay = 250L // ? 0.25 saniye
+    override var sequentialMainPage = false        // * https://recloudstream.github.io/dokka/-cloudstream/com.lagradost.cloudstream3/-main-a-p-i/index.html#-2049735995%2FProperties%2F101969414
+    override var sequentialMainPageDelay       = 0L // ? 0.25 saniye
+    override var sequentialMainPageScrollDelay = 0L // ? 0.25 saniye
 	*/
 
     override val mainPage = mainPageOf(

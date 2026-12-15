@@ -16,9 +16,9 @@ class AsyaAnimeleri : MainAPI() {
     override val hasQuickSearch       = false
     override val supportedTypes       = setOf(TvType.Anime)
 
-    override var sequentialMainPage            = true
-    override var sequentialMainPageDelay        = 250L
-    override var sequentialMainPageScrollDelay  = 250L
+    override var sequentialMainPage = false
+    override var sequentialMainPageDelay        = 0L
+    override var sequentialMainPageScrollDelay  = 0L
 
     override val mainPage = mainPageOf(
         "${mainUrl}/"                                  to "Son Eklenenler",

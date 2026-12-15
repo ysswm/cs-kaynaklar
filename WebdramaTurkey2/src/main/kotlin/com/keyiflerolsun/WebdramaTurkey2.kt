@@ -5,7 +5,11 @@ import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.LoadResponse.Companion.addActors
 import com.lagradost.cloudstream3.LoadResponse.Companion.addTrailer
 import com.lagradost.cloudstream3.utils.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import org.jsoup.nodes.Element
+import java.util.concurrent.atomic.AtomicBoolean
 
 private const val TAG = "WDT2"
 
@@ -22,9 +26,9 @@ class WebdramaTurkey2 : MainAPI() {
         TvType.Others
     )
 
-    override var sequentialMainPage            = true
-    override var sequentialMainPageDelay       = 150L
-    override var sequentialMainPageScrollDelay = 150L
+    override var sequentialMainPage            = false
+    override var sequentialMainPageDelay       = 0L
+    override var sequentialMainPageScrollDelay = 0L
 
     private val posterHeaders by lazy {
         mapOf(
@@ -338,124 +342,126 @@ class WebdramaTurkey2 : MainAPI() {
     ): Boolean {
         Log.d(TAG, "loadLinks » data: $data")
         val document = app.get(data).document
-        var foundLinks = false
+        val foundLinks = AtomicBoolean(false)
 
         val buttons = document.select("button[data-embed], a[data-embed]")
-        for (btn in buttons) {
-            val embedId    = btn.attr("data-embed").trim().ifEmpty { continue }
-            val sourceName = btn.selectFirst("span.name")?.text()?.trim()
-                ?: btn.text().trim().ifEmpty { "Alternatif" }
+        coroutineScope {
+            buttons.map { btn ->
+                async {
+                    val embedId    = btn.attr("data-embed").trim().ifEmpty { return@async }
+                    val sourceName = btn.selectFirst("span.name")?.text()?.trim()
+                        ?: btn.text().trim().ifEmpty { "Alternatif" }
 
-            Log.d(TAG, "Embed ID bulundu: $embedId | kaynak: $sourceName")
+                    Log.d(TAG, "Embed ID bulundu: $embedId | kaynak: $sourceName")
 
-            kotlinx.coroutines.delay(700)
+                    try {
+                        val ajaxResponse = app.post(
+                            "${mainUrl}/ajax/embed",
+                            headers = mapOf(
+                                "X-Requested-With" to "XMLHttpRequest",
+                                "Referer"          to data
+                            ),
+                            data = mapOf("id" to embedId)
+                        ).text
 
-            try {
-                val ajaxResponse = app.post(
-                    "${mainUrl}/ajax/embed",
-                    headers = mapOf(
-                        "X-Requested-With" to "XMLHttpRequest",
-                        "Referer"          to data
-                    ),
-                    data = mapOf("id" to embedId)
-                ).text
+                        Log.d(TAG, "AJAX yanıtı: $ajaxResponse")
 
-                Log.d(TAG, "AJAX yanıtı: $ajaxResponse")
+                        val videoPhpUrl = Regex("""src=["'](https?://[^"']*video\.php\?[^"']+)["']""")
+                            .find(ajaxResponse)?.groupValues?.get(1)
 
-                val videoPhpUrl = Regex("""src=["'](https?://[^"']*video\.php\?[^"']+)["']""")
-                    .find(ajaxResponse)?.groupValues?.get(1)
+                        if (videoPhpUrl != null) {
+                            Log.d(TAG, "video.php URL: $videoPhpUrl")
+                            val videoPhpHtml = app.get(videoPhpUrl, referer = data).text
 
-                if (videoPhpUrl != null) {
-                    Log.d(TAG, "video.php URL: $videoPhpUrl")
-                    val videoPhpHtml = app.get(videoPhpUrl, referer = data).text
+                            val iframeUrl = Regex("""<iframe[^>]+src=["'](https?://[^"']+)["']""")
+                                .find(videoPhpHtml)?.groupValues?.get(1)
 
-                    val iframeUrl = Regex("""<iframe[^>]+src=["'](https?://[^"']+)["']""")
-                        .find(videoPhpHtml)?.groupValues?.get(1)
+                            if (iframeUrl != null) {
+                                Log.d(TAG, "iframe URL: $iframeUrl")
 
-                    if (iframeUrl != null) {
-                        Log.d(TAG, "iframe URL: $iframeUrl")
-
-                        if (loadExtractor(iframeUrl, mainUrl, subtitleCallback, callback)) {
-                            foundLinks = true
-                            continue
-                        }
-
-                        if (iframeUrl.contains("dtpasn")) {
-                            WebDramaTurkeyExtractor().getUrl(iframeUrl, mainUrl, subtitleCallback, callback)
-                            foundLinks = true
-                            continue
-                        }
-
-                        if (iframeUrl.contains("bulgu.net/ok/")) {
-                            try {
-                                val bulguHtml = app.get(iframeUrl, referer = mainUrl).text
-                                val redirectPath = Regex("""url["']?\s*:\s*["'](/ok/redirect[^"']+)["']""")
-                                    .find(bulguHtml)?.groupValues?.get(1)
-                                if (redirectPath != null) {
-                                    val finalUrl = "https://bulgu.net$redirectPath"
-                                    val isM3u8   = finalUrl.contains(".m3u8")
-                                    callback.invoke(
-                                        newExtractorLink(
-                                            source = sourceName,
-                                            name   = sourceName,
-                                            url    = finalUrl,
-                                            type   = if (isM3u8) INFER_TYPE else ExtractorLinkType.VIDEO
-                                        ) {
-                                            quality = Qualities.Unknown.value
-                                            headers = mapOf("Referer" to mainUrl)
-                                        }
-                                    )
-                                    foundLinks = true
+                                if (loadExtractor(iframeUrl, mainUrl, subtitleCallback, callback)) {
+                                    foundLinks.set(true)
+                                    return@async
                                 }
-                            } catch (e: Exception) {
-                                Log.e(TAG, "bulgu.net hatası: ${e.message}")
+
+                                if (iframeUrl.contains("dtpasn")) {
+                                    WebDramaTurkeyExtractor().getUrl(iframeUrl, mainUrl, subtitleCallback, callback)
+                                    foundLinks.set(true)
+                                    return@async
+                                }
+
+                                if (iframeUrl.contains("bulgu.net/ok/")) {
+                                    try {
+                                        val bulguHtml = app.get(iframeUrl, referer = mainUrl).text
+                                        val redirectPath = Regex("""url["']?\s*:\s*["'](/ok/redirect[^"']+)["']""")
+                                            .find(bulguHtml)?.groupValues?.get(1)
+                                        if (redirectPath != null) {
+                                            val finalUrl = "https://bulgu.net$redirectPath"
+                                            val isM3u8   = finalUrl.contains(".m3u8")
+                                            callback.invoke(
+                                                newExtractorLink(
+                                                    source = sourceName,
+                                                    name   = sourceName,
+                                                    url    = finalUrl,
+                                                    type   = if (isM3u8) INFER_TYPE else ExtractorLinkType.VIDEO
+                                                ) {
+                                                    quality = Qualities.Unknown.value
+                                                    headers = mapOf("Referer" to mainUrl)
+                                                }
+                                            )
+                                            foundLinks.set(true)
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e(TAG, "bulgu.net hatası: ${e.message}")
+                                    }
+                                    return@async
+                                }
+
+                                if (iframeUrl.contains("vkvideo.ru") || iframeUrl.contains("vk.com")) {
+                                    val extractor = if (iframeUrl.contains("vk.com")) VkCom() else VkExtractor()
+                                    extractor.getUrl(iframeUrl, mainUrl, subtitleCallback, callback)
+                                    foundLinks.set(true)
+                                    return@async
+                                }
+
+                                if (iframeUrl.contains("abstream.to")) {
+                                    Abstream().getUrl(iframeUrl, mainUrl, subtitleCallback, callback)
+                                    foundLinks.set(true)
+                                    return@async
+                                }
+
+                                if (iframeUrl.contains("vidmoly")) {
+                                    val fixed = iframeUrl.replace(Regex("""vidmoly\.[a-z]+"""), "vidmoly.to")
+                                    if (loadExtractor(fixed, mainUrl, subtitleCallback, callback)) {
+                                        foundLinks.set(true)
+                                    }
+                                    return@async
+                                }
                             }
-                            continue
                         }
 
-                        if (iframeUrl.contains("vkvideo.ru") || iframeUrl.contains("vk.com")) {
-                            val extractor = if (iframeUrl.contains("vk.com")) VkCom() else VkExtractor()
-                            extractor.getUrl(iframeUrl, mainUrl, subtitleCallback, callback)
-                            foundLinks = true
-                            continue
+                        val fallbackIframe = Regex("""(?:src|iframe)[^\w]*["'](https?://[^"']+)["']""")
+                            .find(ajaxResponse)?.groupValues?.get(1)
+                        if (fallbackIframe != null && loadExtractor(fallbackIframe, mainUrl, subtitleCallback, callback)) {
+                            foundLinks.set(true)
                         }
 
-                        if (iframeUrl.contains("abstream.to")) {
-                            Abstream().getUrl(iframeUrl, mainUrl, subtitleCallback, callback)
-                            foundLinks = true
-                            continue
-                        }
-
-                        if (iframeUrl.contains("vidmoly")) {
-                            val fixed = iframeUrl.replace(Regex("""vidmoly\.[a-z]+"""), "vidmoly.to")
-                            if (loadExtractor(fixed, mainUrl, subtitleCallback, callback)) {
-                                foundLinks = true
-                            }
-                            continue
-                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "embed işleme hatası [$embedId]: ${e.message}")
                     }
                 }
-
-                val fallbackIframe = Regex("""(?:src|iframe)[^\w]*["'](https?://[^"']+)["']""")
-                    .find(ajaxResponse)?.groupValues?.get(1)
-                if (fallbackIframe != null && loadExtractor(fallbackIframe, mainUrl, subtitleCallback, callback)) {
-                    foundLinks = true
-                }
-
-            } catch (e: Exception) {
-                Log.e(TAG, "embed işleme hatası [$embedId]: ${e.message}")
-            }
+            }.awaitAll()
         }
 
-        if (!foundLinks) {
+        if (!foundLinks.get()) {
             document.select("iframe[src]").forEach { iframe ->
                 val iframeSrc = fixUrlNull(iframe.attr("src")) ?: return@forEach
                 if (loadExtractor(iframeSrc, mainUrl, subtitleCallback, callback)) {
-                    foundLinks = true
+                    foundLinks.set(true)
                 }
             }
         }
 
-        return foundLinks
+        return foundLinks.get()
     }
 }
