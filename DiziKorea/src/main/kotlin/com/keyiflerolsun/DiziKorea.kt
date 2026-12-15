@@ -44,12 +44,14 @@ class DiziKorea : MainAPI() {
     }
 
     override val mainPage = mainPageOf(
-        "${mainUrl}/kore-dizileri-izle-dq/sayfa/"   to "Kore Dizileri",
-        "${mainUrl}/kore-filmleri-izle-dq/sayfa/" to "Kore Filmleri",
-        "${mainUrl}/tayland-dizileri/sayfa/"    to "Tayland Dizileri",
-        "${mainUrl}/tayland-filmleri/sayfa/"    to "Tayland Filmleri",
-        "${mainUrl}/cin-dizileri/sayfa/"        to "Çin Dizileri",
-        "${mainUrl}/cin-filmleri/sayfa/"        to "Çin Filmleri"
+        "${mainUrl}/kore-dizileri-izle-dq2/sayfa/" to "Kore Dizileri",
+        "${mainUrl}/kore-filmleri-izle-dq/sayfa/"  to "Kore Filmleri",
+        "${mainUrl}/cin-dizileri-izle/sayfa/"      to "Çin Dizileri",
+        "${mainUrl}/tayland-dizileri-izle/sayfa/"  to "Tayland Dizileri",
+        "${mainUrl}/japon-dizileri-izle/sayfa/"    to "Japon Dizileri",
+        "${mainUrl}/tayvan-dizileri-izle/sayfa/"   to "Tayvan Dizileri",
+        "${mainUrl}/tayland-filmleri/sayfa/"       to "Tayland Filmleri",
+        "${mainUrl}/cin-filmleri/sayfa/"           to "Çin Filmleri"
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {

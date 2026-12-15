@@ -43,10 +43,9 @@ class AsyaAnimeleri : MainAPI() {
         val document = app.get(url).document
 
         val home = if (request.data == "${mainUrl}/") {
-            
             document.select("div.listupd div.utimes").mapNotNull { it.toLatestResult() }
+                .ifEmpty { document.select("div.listupd article div.bsx").mapNotNull { it.toSearchResult() } }
         } else {
-            
             document.select("div.listupd article div.bsx").mapNotNull { it.toSearchResult() }
         }
 

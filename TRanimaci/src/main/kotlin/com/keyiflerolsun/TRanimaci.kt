@@ -2,7 +2,11 @@ package com.keyiflerolsun
 
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.LoadResponse.Companion.addTrailer
+import com.lagradost.cloudstream3.network.CloudflareKiller
 import com.lagradost.cloudstream3.utils.*
+import okhttp3.Interceptor
+import okhttp3.Response
+import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 
 class TRanimaci : MainAPI() {
@@ -17,6 +21,28 @@ class TRanimaci : MainAPI() {
     override var sequentialMainPageDelay       = 500L
     override var sequentialMainPageScrollDelay = 500L
 
+    private val cloudflareKiller by lazy { CloudflareKiller() }
+    private val interceptor      by lazy { CloudflareInterceptor(cloudflareKiller) }
+
+    class CloudflareInterceptor(private val cloudflareKiller: CloudflareKiller) : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+            val response = chain.proceed(request)
+            val bodySample = response.peekBody(512 * 1024).string()
+
+            if (response.code in listOf(403, 503)
+                || bodySample.contains("Just a moment", ignoreCase = true)
+                || bodySample.contains("cf-browser-verification", ignoreCase = true)
+                || Jsoup.parse(bodySample).selectFirst("meta[name='cloudflare']") != null
+            ) {
+                response.close()
+                return cloudflareKiller.intercept(chain)
+            }
+
+            return response
+        }
+    }
+
     override val mainPage = mainPageOf(
         "${mainUrl}/en/yeni"      to "Yeni Bölümler",
         "${mainUrl}/anime"     to "Tüm Animeler",
@@ -29,14 +55,17 @@ class TRanimaci : MainAPI() {
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
+        if (page > 1 && !request.data.contains("SAYFA")) {
+            return newHomePageResponse(request.name, emptyList(), false)
+        }
         val url = request.data.replace("SAYFA", "$page")
-        val document = app.get(url).document
+        val document = app.get(url, interceptor = interceptor).document
         val home = document.select("a").mapNotNull { it.toMainPageResult() }
         
         // Ayni sonuclari filtreleyelim
         val distinctHome = home.distinctBy { it.url }
 
-        return newHomePageResponse(request.name, distinctHome, distinctHome.isNotEmpty())
+        return newHomePageResponse(request.name, distinctHome, request.data.contains("SAYFA") && distinctHome.isNotEmpty())
     }
 
     private fun Element.toMainPageResult(): SearchResponse? {
@@ -65,7 +94,7 @@ class TRanimaci : MainAPI() {
 
     override suspend fun search(query: String): List<SearchResponse> {
         val url = "$mainUrl/arama?q=$query"
-        val document = app.get(url).document
+        val document = app.get(url, interceptor = interceptor).document
 
         return document.select("a").mapNotNull { it.toMainPageResult() }.distinctBy { it.url }
     }
@@ -73,7 +102,7 @@ class TRanimaci : MainAPI() {
     override suspend fun quickSearch(query: String): List<SearchResponse> = search(query)
 
     override suspend fun load(url: String): LoadResponse? {
-        val document = app.get(url).document
+        val document = app.get(url, interceptor = interceptor).document
 
         val title = document.selectFirst("h1")?.text()?.trim() ?: return null
         

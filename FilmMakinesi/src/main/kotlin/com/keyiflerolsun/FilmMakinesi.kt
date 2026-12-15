@@ -6,7 +6,10 @@ import com.lagradost.cloudstream3.utils.*
 import com.lagradost.cloudstream3.Actor
 import com.lagradost.cloudstream3.LoadResponse.Companion.addActors
 import com.lagradost.cloudstream3.LoadResponse.Companion.addTrailer
-
+import com.lagradost.cloudstream3.network.CloudflareKiller
+import okhttp3.Interceptor
+import okhttp3.Response
+import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 
 class FilmMakinesi : MainAPI() {
@@ -16,6 +19,29 @@ class FilmMakinesi : MainAPI() {
     override var lang = "tr"
     override val hasQuickSearch = false
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
+
+    private val cloudflareKiller by lazy { CloudflareKiller() }
+    private val interceptor      by lazy { CloudflareInterceptor(cloudflareKiller) }
+
+    class CloudflareInterceptor(private val cloudflareKiller: CloudflareKiller) : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+            val response = chain.proceed(request)
+            val bodySample = response.peekBody(512 * 1024).string()
+
+            if (response.code in listOf(403, 503)
+                || bodySample.contains("Just a moment", ignoreCase = true)
+                || bodySample.contains("cf-browser-verification", ignoreCase = true)
+                || bodySample.contains("Erişim yok", ignoreCase = true)
+                || Jsoup.parse(bodySample).selectFirst("meta[name='cloudflare']") != null
+            ) {
+                response.close()
+                return cloudflareKiller.intercept(chain)
+            }
+
+            return response
+        }
+    }
     override val mainPage = mainPageOf(
         "${mainUrl}/filmler-1/" to "Son Filmler",
         "${mainUrl}/yabanci-dizi-izle-1/" to "Son Diziler",
@@ -29,14 +55,14 @@ class FilmMakinesi : MainAPI() {
     )
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val url = if (page == 1) request.data else "${request.data.removeSuffix("/")}/sayfa/$page/"
-        val document = app.get(url).document
+        val document = app.get(url, interceptor = interceptor).document
         val items = document.select("a.item")
         val list = items.mapNotNull { it.toSearchResult() }
         val hasNext = document.select("ul.pagination li a[href]").isNotEmpty()
         return newHomePageResponse(request.name, list, hasNext = hasNext)
     }
     override suspend fun search(query: String): List<SearchResponse> {
-        val document = app.get("${mainUrl}/arama/?s=${query}").document
+        val document = app.get("${mainUrl}/arama/?s=${query}", interceptor = interceptor).document
         return document.select("a.item").mapNotNull { it.toSearchResult() }
     }
     private fun Element.toSearchResult(): SearchResponse? {
@@ -64,7 +90,7 @@ class FilmMakinesi : MainAPI() {
         }
     }
     override suspend fun load(url: String): LoadResponse? {
-        val document = app.get(url).document
+        val document = app.get(url, interceptor = interceptor).document
         val title = document.selectFirst("h1.title")?.ownText()?.trim()
             ?.removeSuffix(" izle")
             ?: return null
@@ -145,7 +171,7 @@ class FilmMakinesi : MainAPI() {
     ): Boolean {
         Log.d(name, "loadLinks çağrıldı, data: $data")
 
-        val document = app.get(data, referer = mainUrl).document
+        val document = app.get(data, referer = mainUrl, interceptor = interceptor).document
         Log.d(name, "Sayfa yüklendi")
 
         val videoParts = document.select(".video-parts a[data-video_url]")

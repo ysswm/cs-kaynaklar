@@ -26,6 +26,13 @@ class WebdramaTurkey2 : MainAPI() {
     override var sequentialMainPageDelay       = 150L
     override var sequentialMainPageScrollDelay = 150L
 
+    private val posterHeaders by lazy {
+        mapOf(
+            "Referer"    to "$mainUrl/",
+            "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        )
+    }
+
     override val mainPage = mainPageOf(
         "${mainUrl}/"                                                    to "Son Bölümler",
         "${mainUrl}/diziler?page="                                       to "Diziler",
@@ -85,7 +92,8 @@ class WebdramaTurkey2 : MainAPI() {
         }
 
         return newMovieSearchResponse(title, href, tvType) {
-            this.posterUrl = posterUrl
+            this.posterUrl     = posterUrl
+            this.posterHeaders = posterHeaders
         }
     }
 
@@ -126,7 +134,8 @@ class WebdramaTurkey2 : MainAPI() {
         }
 
         return newMovieSearchResponse(fullTitle, href, tvType) {
-            this.posterUrl = fixUrlNull(posterUrl)
+            this.posterUrl     = fixUrlNull(posterUrl)
+            this.posterHeaders = posterHeaders
         }
     }
 
@@ -170,7 +179,8 @@ class WebdramaTurkey2 : MainAPI() {
         }
 
         return newTvSeriesSearchResponse(title, href, tvType) {
-            this.posterUrl = posterUrl
+            this.posterUrl     = posterUrl
+            this.posterHeaders = posterHeaders
         }
     }
 
@@ -185,7 +195,7 @@ class WebdramaTurkey2 : MainAPI() {
         val poster = fixUrlNull(
             document.selectFirst("div.media.media-cover, div.media-cover img, div.cover img, div.poster img")?.let {
                 it.attr("data-src").ifEmpty { it.attr("data-original").ifEmpty { it.attr("src") } }
-            }
+            } ?: document.selectFirst("meta[property=og:image], meta[name=twitter:image]")?.attr("content")
         )
 
         val plot = document.selectFirst(
@@ -227,14 +237,16 @@ class WebdramaTurkey2 : MainAPI() {
 
         if (isMovie) {
             return newMovieLoadResponse(title, url, TvType.Movie, url) {
-                this.posterUrl     = poster
-                this.plot          = plot
-                this.tags          = tags
-                this.year          = year
-                this.duration      = durationText?.let { getDurationFromString(it) }
-                this.contentRating = statusText
+                this.posterUrl           = poster
+                this.backgroundPosterUrl = poster
+                this.posterHeaders       = posterHeaders
+                this.plot                = plot
+                this.tags                = tags
+                this.year                = year
+                this.duration            = durationText?.let { getDurationFromString(it) }
+                this.contentRating       = statusText
                 addActors(actorsWithRoles)
-                this.recommendations = recommendations
+                this.recommendations     = recommendations
                 addTrailer(trailer)
             }
         }
@@ -265,33 +277,37 @@ class WebdramaTurkey2 : MainAPI() {
                 }
                 this.season    = seasonNum
                 this.episode   = episodeNum
-                this.posterUrl = epPoster
+                this.posterUrl = epPoster ?: poster
             }
         }.distinctBy { it.data }
 
         if (isAnime) {
             return newAnimeLoadResponse(title, url, TvType.Anime) {
-                this.posterUrl     = poster
-                this.plot          = plot
-                this.tags          = tags
-                this.year          = year
-                this.contentRating = statusText
+                this.posterUrl           = poster
+                this.backgroundPosterUrl = poster
+                this.posterHeaders       = posterHeaders
+                this.plot                = plot
+                this.tags                = tags
+                this.year                = year
+                this.contentRating       = statusText
                 addEpisodes(DubStatus.Dubbed, episodes)
                 addActors(actorsWithRoles)
-                this.recommendations = recommendations
+                this.recommendations     = recommendations
                 addTrailer(trailer)
             }
         }
 
         return newTvSeriesLoadResponse(title, url, TvType.AsianDrama, episodes) {
-            this.posterUrl     = poster
-            this.plot          = plot
-            this.tags          = tags
-            this.year          = year
-            this.contentRating = statusText
-            this.duration      = durationText?.let { getDurationFromString(it) }
+            this.posterUrl           = poster
+            this.backgroundPosterUrl = poster
+            this.posterHeaders       = posterHeaders
+            this.plot                = plot
+            this.tags                = tags
+            this.year                = year
+            this.contentRating       = statusText
+            this.duration            = durationText?.let { getDurationFromString(it) }
             addActors(actorsWithRoles)
-            this.recommendations = recommendations
+            this.recommendations     = recommendations
             addTrailer(trailer)
         }
     }
@@ -309,7 +325,8 @@ class WebdramaTurkey2 : MainAPI() {
             else                     -> TvType.AsianDrama
         }
         return newMovieSearchResponse(title, href, tvType) {
-            this.posterUrl = poster
+            this.posterUrl     = poster
+            this.posterHeaders = posterHeaders
         }
     }
 

@@ -1,4 +1,4 @@
-version = 26
+version = 27
 
 cloudstream {
     authors     = listOf("keyiflerolsun")
@@ -14,5 +14,5 @@ cloudstream {
     **/
     status  = 1 // will be 3 if unspecified
     tvTypes = listOf("TvSeries")
-    iconUrl = "https://cdn.diziyou.one/wp-content/uploads/2020/04/diziyou-favicon.png"
+    iconUrl = "https://www.google.com/s2/favicons?domain=www.diziyou.love&sz=%size%"
 }
