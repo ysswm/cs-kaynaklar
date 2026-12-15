@@ -94,8 +94,8 @@ jobs:
               json.dump(merged, f, ensure_ascii=False, indent=2)
 
           repo_json = {
-              "name": "Türkçe CloudStream (Güncel + Kraptor)",
-              "description": "Güncellenmiş WebDramaTurkey2, Dizilla, DiziBox, DiziPal, TurkAnime + Kraptor arşivi",
+              "name": "Türkçe CloudStream Kaynakları",
+              "description": "Güncel Türkçe dizi, film, anime ve Asya draması eklentileri (73 kaynak)",
               "manifestVersion": 1,
               "pluginLists": [
                   f"https://raw.githubusercontent.com/{repo}/builds/plugins.json"
