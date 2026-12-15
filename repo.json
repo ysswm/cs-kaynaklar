@@ -1,0 +1,8 @@
+{
+  "name": "Türkçe CloudStream (Güncel + Kraptor)",
+  "description": "Güncellenmiş WebDramaTurkey2, Dizilla, DiziBox, DiziPal, TurkAnime + Kraptor arşivi",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/ysswm/cs-kaynaklar/builds/plugins.json"
+  ]
+}

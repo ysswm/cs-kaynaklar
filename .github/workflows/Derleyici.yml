@@ -1,0 +1,122 @@
+name: CloudStream Derleyici
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+      - main
+    paths-ignore:
+      - "**/*.md"
+      - "**/*.ps1"
+      - "**/*.jpg"
+      - "**/*.png"
+
+permissions:
+  contents: write
+
+jobs:
+  CloudStreamDerleyici:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak Kodları Al
+        uses: actions/checkout@v4
+        with:
+          path: "src"
+
+      - name: JDK 17 Ayarla
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Eklentileri Derle
+        run: |
+          cd "$GITHUB_WORKSPACE/src"
+          chmod +x gradlew
+          ./gradlew make makePluginsJson
+
+      - name: Paketleri Hazırla ve Kraptor Arşiviyle Birleştir
+        shell: python3 {0}
+        env:
+          REPO: ${{ github.repository }}
+          WS: ${{ github.workspace }}
+        run: |
+          import glob
+          import json
+          import os
+          import shutil
+
+          ws = os.environ["WS"]
+          repo = os.environ["REPO"]
+          src_dir = os.path.join(ws, "src")
+          out_dir = os.path.join(ws, "builds_out")
+          os.makedirs(out_dir, exist_ok=True)
+
+          for cs3 in glob.glob(os.path.join(src_dir, "*", "build", "*.cs3")):
+              shutil.copy2(cs3, os.path.join(out_dir, os.path.basename(cs3)))
+
+          built_path = os.path.join(src_dir, "build", "plugins.json")
+          with open(built_path, "r", encoding="utf-8") as f:
+              built_plugins = json.load(f)
+
+          aliases = {
+              "webdramaturkey": "webdramaturkey2",
+              "dizipalorijinal": "dizipaloriginal",
+              "sinewix": "sinewix",
+          }
+
+          def norm_key(item):
+              raw = (item.get("internalName") or item.get("name") or "").strip().lower()
+              return aliases.get(raw, raw)
+
+          seen = {norm_key(p) for p in built_plugins}
+          merged = list(built_plugins)
+
+          kraptor_path = os.path.join(src_dir, "kraptor-recovered-plugins.json")
+          if os.path.exists(kraptor_path):
+              with open(kraptor_path, "r", encoding="utf-8") as f:
+                  kraptor_plugins = json.load(f)
+              for item in kraptor_plugins:
+                  key = norm_key(item)
+                  if key and key not in seen:
+                      seen.add(key)
+                      merged.append(item)
+
+          with open(os.path.join(out_dir, "plugins.json"), "w", encoding="utf-8") as f:
+              json.dump(merged, f, ensure_ascii=False, indent=2)
+
+          repo_json = {
+              "name": "Türkçe CloudStream (Güncel + Kraptor)",
+              "description": "Güncellenmiş WebDramaTurkey2, Dizilla, DiziBox, DiziPal, TurkAnime + Kraptor arşivi",
+              "manifestVersion": 1,
+              "pluginLists": [
+                  f"https://raw.githubusercontent.com/{repo}/builds/plugins.json"
+              ],
+          }
+          with open(os.path.join(out_dir, "repo.json"), "w", encoding="utf-8") as f:
+              json.dump(repo_json, f, ensure_ascii=False, indent=2)
+
+          print(f"Derlenen eklenti: {len(built_plugins)}, Toplam birlesik eklenti: {len(merged)}")
+
+      - name: Derlemeleri builds Dalına Yükle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd "$GITHUB_WORKSPACE/builds_out"
+          git init
+          git checkout -B builds
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add .
+          git commit -m "Build $SHA"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" builds
