@@ -27,9 +27,8 @@ import okhttp3.Response
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import com.lagradost.cloudstream3.newSubtitleFile
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import java.net.URLEncoder
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -248,13 +247,13 @@ class Dizilla : MainAPI() {
         val found = AtomicBoolean(false)
 
         coroutineScope {
-            (0 until sources.length()).map { i ->
-                async {
+            for (i in 0 until sources.length()) {
+                launch {
                     val source = sources.getJSONObject(i)
 
                     val name = source.optString("name")
                     val rawSrc = source.optString("src")
-                    if (rawSrc.isBlank()) return@async
+                    if (rawSrc.isBlank()) return@launch
                     val src = if (rawSrc.startsWith("//")) "https:$rawSrc" else rawSrc
 
                     try {
@@ -330,7 +329,7 @@ class Dizilla : MainAPI() {
                                 }
                             }
 
-                            val innerSources = config.optJSONArray("sources") ?: return@async
+                            val innerSources = config.optJSONArray("sources") ?: return@launch
                             for (j in 0 until innerSources.length()) {
                                 val srcObj = innerSources.optJSONObject(j) ?: continue
                                 var apiUrl = srcObj.optString("master")
@@ -410,7 +409,7 @@ class Dizilla : MainAPI() {
                         }
                     } catch (_: Exception) {}
                 }
-            }.awaitAll()
+            }
         }
         return found.get()
     }

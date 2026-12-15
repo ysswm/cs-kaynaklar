@@ -5,9 +5,8 @@ import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.LoadResponse.Companion.addActors
 import com.lagradost.cloudstream3.LoadResponse.Companion.addTrailer
 import com.lagradost.cloudstream3.utils.*
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import org.jsoup.nodes.Element
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -346,9 +345,9 @@ class WebdramaTurkey2 : MainAPI() {
 
         val buttons = document.select("button[data-embed], a[data-embed]")
         coroutineScope {
-            buttons.map { btn ->
-                async {
-                    val embedId    = btn.attr("data-embed").trim().ifEmpty { return@async }
+            buttons.forEach { btn ->
+                launch {
+                    val embedId    = btn.attr("data-embed").trim().ifEmpty { return@launch }
                     val sourceName = btn.selectFirst("span.name")?.text()?.trim()
                         ?: btn.text().trim().ifEmpty { "Alternatif" }
 
@@ -381,13 +380,13 @@ class WebdramaTurkey2 : MainAPI() {
 
                                 if (loadExtractor(iframeUrl, mainUrl, subtitleCallback, callback)) {
                                     foundLinks.set(true)
-                                    return@async
+                                    return@launch
                                 }
 
                                 if (iframeUrl.contains("dtpasn")) {
                                     WebDramaTurkeyExtractor().getUrl(iframeUrl, mainUrl, subtitleCallback, callback)
                                     foundLinks.set(true)
-                                    return@async
+                                    return@launch
                                 }
 
                                 if (iframeUrl.contains("bulgu.net/ok/")) {
@@ -414,20 +413,20 @@ class WebdramaTurkey2 : MainAPI() {
                                     } catch (e: Exception) {
                                         Log.e(TAG, "bulgu.net hatası: ${e.message}")
                                     }
-                                    return@async
+                                    return@launch
                                 }
 
                                 if (iframeUrl.contains("vkvideo.ru") || iframeUrl.contains("vk.com")) {
                                     val extractor = if (iframeUrl.contains("vk.com")) VkCom() else VkExtractor()
                                     extractor.getUrl(iframeUrl, mainUrl, subtitleCallback, callback)
                                     foundLinks.set(true)
-                                    return@async
+                                    return@launch
                                 }
 
                                 if (iframeUrl.contains("abstream.to")) {
                                     Abstream().getUrl(iframeUrl, mainUrl, subtitleCallback, callback)
                                     foundLinks.set(true)
-                                    return@async
+                                    return@launch
                                 }
 
                                 if (iframeUrl.contains("vidmoly")) {
@@ -435,7 +434,7 @@ class WebdramaTurkey2 : MainAPI() {
                                     if (loadExtractor(fixed, mainUrl, subtitleCallback, callback)) {
                                         foundLinks.set(true)
                                     }
-                                    return@async
+                                    return@launch
                                 }
                             }
                         }
@@ -450,7 +449,7 @@ class WebdramaTurkey2 : MainAPI() {
                         Log.e(TAG, "embed işleme hatası [$embedId]: ${e.message}")
                     }
                 }
-            }.awaitAll()
+            }
         }
 
         if (!foundLinks.get()) {

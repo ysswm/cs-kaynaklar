@@ -12,6 +12,7 @@ import com.lagradost.cloudstream3.utils.StringUtils.decodeUri
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import okhttp3.Interceptor
 import okhttp3.Response
 import org.jsoup.Jsoup
@@ -292,11 +293,11 @@ class DiziBox : MainAPI() {
             .distinct()
 
         coroutineScope {
-            val mainJob = async {
+            launch {
                 processIframe(iframeUrl, data, data, subtitleCallback, callback)
             }
-            val altJobs = altUrls.map { altUrl ->
-                async {
+            altUrls.forEach { altUrl ->
+                launch {
                     val sourceDoc = app.get(
                         altUrl,
                         cookies     = baseCookies,
@@ -304,12 +305,11 @@ class DiziBox : MainAPI() {
                     ).document
 
                     val srcIframe = sourceDoc.selectFirst("div#video-area iframe")?.attr("src")
-                        ?: return@async
+                        ?: return@launch
 
                     processIframe(srcIframe, altUrl, data, subtitleCallback, callback)
                 }
             }
-            (listOf(mainJob) + altJobs).awaitAll()
         }
 
         return true

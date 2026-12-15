@@ -7,9 +7,8 @@ import android.util.Log
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.extractors.helper.AesHelper
 import com.lagradost.cloudstream3.utils.*
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -222,8 +221,8 @@ class TurkAnime : MainAPI() {
         val seenSources = embedUrls.toMutableSet()
 
         coroutineScope {
-            embedUrls.map { embedUrl ->
-                async {
+            embedUrls.forEach { embedUrl ->
+                launch {
                     try {
                         val embedDoc = app.get(embedUrl, referer = data).document
                         val innerSrc = fixUrlNull(embedDoc.selectFirst("iframe")?.attr("src"))
@@ -237,7 +236,7 @@ class TurkAnime : MainAPI() {
                         Log.e("TRANM", "embed hatası [$embedUrl]: ${e.message}")
                     }
                 }
-            }.awaitAll()
+            }
         }
 
         if (found.get()) return true
