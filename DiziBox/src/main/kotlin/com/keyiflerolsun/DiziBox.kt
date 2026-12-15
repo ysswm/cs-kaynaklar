@@ -26,7 +26,7 @@ class DiziBox : MainAPI() {
     override val hasQuickSearch       = true
     override val supportedTypes       = setOf(TvType.TvSeries)
 
-    override var sequentialMainPage            = true
+    override var sequentialMainPage            = false
     override var sequentialMainPageDelay       = 0L
     override var sequentialMainPageScrollDelay = 0L
 
@@ -50,11 +50,18 @@ class DiziBox : MainAPI() {
     }
 
     private fun getImage(element: Element?): String? {
-        val img = element?.selectFirst("img.main-cover, img.wp-post-image, img.afis, figure img, img:not([class*='language'])")
+        val img = element?.selectFirst("img.main-cover, img.wp-post-image, img.afis, a.figure-link img, figure > a img, img[data-src*='uploads'], img:not([class*='language'])")
             ?: element?.selectFirst("img") ?: return null
-        val raw = img.attr("data-src").takeIf { it.isNotBlank() }
-            ?: img.attr("data-original").takeIf { it.isNotBlank() }
-            ?: img.attr("src").takeIf { it.isNotBlank() && !it.startsWith("data:") }
+        val raw = listOf(
+            img.attr("data-src"),
+            img.attr("data-original"),
+            img.attr("src")
+        ).firstOrNull {
+            it.isNotBlank()
+                && !it.startsWith("data:")
+                && !it.contains("altyazi.png", ignoreCase = true)
+                && !it.contains("dublaj.png", ignoreCase = true)
+        }
         return fixUrlNull(raw)
     }
 

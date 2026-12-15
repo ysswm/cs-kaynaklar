@@ -44,29 +44,6 @@
         "fileHash":  "sha256-a4fb8096aa5b1f53179c38e4769190eb986f48d3cc0e21d72139004d0f0bab3f"
     },
     {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/Animely.cs3",
-        "status":  2,
-        "version":  14,
-        "name":  "Animely",
-        "internalName":  "Animely",
-        "authors":  [
-                        "kraptor",
-                        "ByAyzen"
-                    ],
-        "description":  "Animely ile en sevdiğiniz animeleri Türkçe altyazılı olarak HD kalitede izleyin. Güncel sezon animeleri, klasikler ve çok daha fazlası. Hemen ücretsiz hesap oluşturun ve anime dünyasına katılın. Binlerce bölüm anime içeriğiyle sizleri bekliyor!",
-        "fileSize":  35560,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "tr",
-        "tvTypes":  [
-                        "Anime",
-                        "AnimeMovie",
-                        "OVA"
-                    ],
-        "iconUrl":  "https://play-lh.googleusercontent.com/BIE1R3FVOpIoCPxkx3Erfuw5sVc5wVIbeHAcRuTUGesuvc1S1Cr6KYumGVbn7xABuLc=w240-h480",
-        "apiVersion":  1,
-        "fileHash":  "sha256-faf60dcbf155dc179c5d73068add2c6faab27cb871aa38caf34394ae089863ec"
-    },
-    {
         "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/Anizium.cs3",
         "status":  1,
         "version":  22,
@@ -670,30 +647,6 @@
         "iconUrl":  "https://t1.gstatic.com/faviconV2?client=SOCIAL\u0026type=FAVICON\u0026fallback_opts=TYPE,SIZE,URL\u0026url=https://www.hdfilmizle.life/rally-caps/\u0026size=128",
         "apiVersion":  1,
         "fileHash":  "sha256-cea81f5a2524ff588b7621be0ad6be4a528c090577e110d55f64e358ce5da35a"
-    },
-    {
-        "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/InatBox.cs3",
-        "status":  2,
-        "version":  54,
-        "name":  "InatBox",
-        "internalName":  "InatBox",
-        "authors":  [
-                        "Eagle",
-                        "kraptor",
-                        "JustRelaxable"
-                    ],
-        "description":  "Bu eklenti düzenli güncelleme almayacaktır!",
-        "fileSize":  50829,
-        "repositoryUrl":  "https://github.com/etumen/cs-kraptor",
-        "language":  "tr",
-        "tvTypes":  [
-                        "Movie",
-                        "TvSeries",
-                        "Live"
-                    ],
-        "iconUrl":  "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh3vCp6N1K4bECoYRQD-cisJF2_6V_Hk01ZhDmoPR2JuM8O5qr4MqrPO1munM9cRlleBBSK6odYhLtDBWv4E3vhPhynlmS5hVVtJZShHoGA5REQ8_3v8SIlccTEqzVQu2UJyNYQdJNrKIfWy66RQeT0D-CcmFCbHPz5023H6p2v5fv4NVloZ5Rqo_yGrIY/s320/iNat-Box-App.png",
-        "apiVersion":  1,
-        "fileHash":  "sha256-643098f164c5465f50c2bd4bb2455a0f1d675fad1e7765d6c34e1f1fff1b4ce8"
     },
     {
         "url":  "https://raw.githubusercontent.com/etumen/cs-kraptor/builds-recovered/JetFilmizle.cs3",

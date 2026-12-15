@@ -1,6 +1,6 @@
 {
   "name": "Türkçe CloudStream Kaynakları",
-  "description": "Hızlandırılmış güncel Türkçe dizi, film, anime ve Asya draması eklentileri (65 aktif kaynak)",
+  "description": "Hızlandırılmış güncel Türkçe dizi, film, anime ve Asya draması eklentileri (63 aktif kaynak)",
   "manifestVersion": 1,
   "pluginLists": [
     "https://raw.githubusercontent.com/ysswm/cs-kaynaklar/builds/plugins.json"

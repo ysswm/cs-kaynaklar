@@ -2,7 +2,7 @@
 
 [![CloudStream Derleyici](https://github.com/ysswm/cs-kaynaklar/actions/workflows/Derleyici.yml/badge.svg)](https://github.com/ysswm/cs-kaynaklar/actions/workflows/Derleyici.yml)
 
-**CloudStream** Android uygulaması için hızlandırılmış ve onarılmış Türkçe eklentiler (**34 aktif yerel derleme**) ile **Kraptor** arşivindeki çalışan benzersiz kaynakları (**31 ek kaynak**) tek çatı altında toplayan **65 kaynaklı** eklenti deposudur. Kapalı/ulaşılamayan kaynaklar (`Sinewix`, `TRasyalog`, `HDFilmDelisi` ve kapanmış Kraptor kaynakları) depodan temizlenmiştir.
+**CloudStream** Android uygulaması için hızlandırılmış ve onarılmış Türkçe eklentiler (**33 aktif yerel derleme**) ile **Kraptor** arşivindeki çalışan benzersiz kaynakları (**30 ek kaynak**) tek çatı altında toplayan **63 aktif kaynaklı** eklenti deposudur. Kapalı/bozuk kaynaklar (`Sinewix`, `TRasyalog`, `HDFilmDelisi`, `InatBox`, `Animely` ve kapanmış Kraptor kaynakları) depodan temizlenmiştir.
 
 ---
 
@@ -23,7 +23,7 @@
 | Kategori | Kaynaklar |
 | :--- | :--- |
 | **Asya Dizileri & Dramalar** | `WebdramaTurkey2` *(dtpasn oynatıcı, bölüm kapakları ve paralel link yükleme)*, `AsyaAnimeleri`, `DiziKorea`, `AsyaWatch`, `AsyaFanatiklerim`, `AsyaMinik` |
-| **Yabancı / Yerli Dizi & Film** | `Dizilla` *(GET arama + paralel kaynak yükleme)*, `DiziBox` *(paralel sezon ve kaynak yükleme)*, `DiziPal` *(güncel domain)*, `DiziPalOriginal`, `DiziYou` *(diziyou.love)*, `FilmMakinesi` *(Cloudflare desteği)*, `HDFilmCehennemi`, `FilmModu`, `FullHDFilmizlesene`, `SezonlukDizi`, `JetFilmizle`, `DiziMom`, `Ddizi`, `SetFilmIzle`, `SelcukFlix`, `SinemaCX` |
+| **Yabancı / Yerli Dizi & Film** | `HDFilmCehennemi` *(canlı hdfilmcehennemi2.biz altyapısı)*, `DiziBox` *(hızlandırıldı ve bölüm afişleri düzeltildi)*, `Dizilla` *(GET arama + paralel kaynak yükleme)*, `DiziPal` *(güncel domain)*, `DiziPalOriginal`, `DiziYou` *(diziyou.love)*, `FilmMakinesi` *(Cloudflare desteği)*, `FilmModu`, `FullHDFilmizlesene`, `SezonlukDizi`, `JetFilmizle`, `DiziMom`, `Ddizi`, `SetFilmIzle`, `SelcukFlix`, `SinemaCX` |
 | **Anime** | `TurkAnime` *(turkanime.to + paralel oynatıcı yükleme)*, `TRanimaci` *(Cloudflare desteği)*, `AnimeciX`, `Animeler`, `OpenAnime`, `Anizium`, `TrAnimeIzle` |
 | **Canlı TV, Spor & Belgesel** | `BelgeselX`, `CanliTV`, `RecTV`, `TLCtr`, `GinikoCanli` |
 

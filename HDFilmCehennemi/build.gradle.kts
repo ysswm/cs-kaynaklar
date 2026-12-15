@@ -1,4 +1,4 @@
-version = 62
+version = 63
 
 cloudstream {
     authors     = listOf("hexated", "keyiflerolsun")
@@ -14,5 +14,5 @@ cloudstream {
     **/
     status  = 1 // will be 3 if unspecified
     tvTypes = listOf("Movie", "TvSeries")
-    iconUrl = "https://www.google.com/s2/favicons?domain=hdfilmcehennemi.com&sz=%size%"
+    iconUrl = "https://www.google.com/s2/favicons?domain=www.hdfilmcehennemi2.biz&sz=%size%"
 }
