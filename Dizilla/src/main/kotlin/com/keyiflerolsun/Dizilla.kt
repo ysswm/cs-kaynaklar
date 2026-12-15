@@ -341,7 +341,7 @@ class Dizilla : MainAPI() {
 
                                 callback.invoke(
                                     newExtractorLink(
-                                        source = this.name,
+                                        source = this@Dizilla.name,
                                         name = name,
                                         url = apiUrl,
                                         type = ExtractorLinkType.M3U8
@@ -386,7 +386,7 @@ class Dizilla : MainAPI() {
                                 val streamUrl = file.replace("/m.php?v=", "/master.m3u8?v=")
                                 callback.invoke(
                                     newExtractorLink(
-                                        source = this.name,
+                                        source = this@Dizilla.name,
                                         name = name,
                                         url = streamUrl,
                                         type = ExtractorLinkType.M3U8
